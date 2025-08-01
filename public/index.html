@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interface Administrateur</title>
+    <link rel="stylesheet" href="fontawesome-free-6.7.2-web/css/all.min.css" />
+    <link rel="stylesheet" href="menu.css">
+    <style>
+      :root {
+        --primary: #4361ee;
+        --primary-dark: #79708d;
+        --secondary: #4895ef;
+        --success: #4cc9f0;
+        --danger: #f72585;
+        --warning: #f8961e;
+        --light: #ccf8f8;
+        --dark: #1a202c;
+        --gray: #4a5568;
+        --bg-color: #e2e8f0;
+        --sidebar-width: 250px;
+        --text-color: #2d3748;
+        --card-bg: #ffffff;
+        --input-bg: #ffffff;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        display: flex;
+        min-height: 100vh;
+      }
+
+      h1 {
+        color: var(--primary);
+        margin-bottom: 25px;
+        font-size: 1.8rem;
+        font-weight: 600;
+        position: relative;
+        padding-bottom: 10px;
+      }
+
+      h1::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 60px;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        border-radius: 2px;
+      }
+
+      .card {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        padding: 25px;
+        margin-bottom: 30px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--dark);
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        transition: all 0.3s;
+        background-color: #f9f9f9;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--secondary);
+        box-shadow: 0 0 0 3px rgba(72, 149, 239, 0.2);
+        outline: none;
+        background-color: white;
+      }
+
+      .image-preview {
+        width: 120px;
+        height: 120px;
+        background-color: #f0f2f5;
+        border: 2px dashed #d1d5db;
+        border-radius: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 20px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .image-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .image-preview::before {
+        content: "Prévisualisation";
+        position: absolute;
+        color: var(--gray);
+        font-size: 0.8rem;
+        z-index: 1;
+      }
+
+      .image-preview.has-image::before {
+        display: none;
+      }
+
+      .btn {
+        border-radius: 8px;
+        padding: 12px 25px;
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 0.95rem;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn i {
+        margin-right: 8px;
+      }
+
+      .btn:hover {
+        background-color: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+      }
+
+      .btn-secondary {
+        background-color: var(--gray);
+      }
+
+      .btn-secondary:hover {
+        background-color: #5a6268;
+      }
+
+      .btn-danger {
+        background-color: var(--danger);
+      }
+
+      .btn-danger:hover {
+        background-color: #d1145a;
+      }
+
+      #responseMessage {
+        margin-top: 20px;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        display: none;
+      }
+
+      .success {
+        background-color: rgba(76, 201, 240, 0.1);
+        color: #0c5460;
+        border-left: 4px solid var(--success);
+      }
+
+      .error {
+        background-color: rgba(247, 37, 133, 0.1);
+        color: #721c24;
+        border-left: 4px solid var(--danger);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 25px;
+        background-color: rgb(224, 243, 213);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      th {
+        background-color: var(--primary);
+        color: white;
+        padding: 15px;
+        text-align: left;
+        font-weight: 500;
+      }
+
+      td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      tr:hover td {
+        background-color: #f8f9fa;
+      }
+
+      .action-button {
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-right: 5px;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+      }
+
+      .action-button i {
+        margin-right: 5px;
+      }
+
+      .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+
+      .status-active {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+      }
+
+      .status-blocked {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+      }
+
+      .search-container {
+        position: relative;
+        margin-bottom: 20px;
+        max-width: 400px;
+      }
+
+      .search-container i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray);
+      }
+
+      .search-container input {
+        padding-left: 40px;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.3s ease-out;
+      }
+
+      /* Responsive */
+      @media (max-width: 992px) {
+        .sidebar {
+          width: 70px;
+          overflow: hidden;
+        }
+
+        .sidebar img {
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+        }
+
+        .nav-link span {
+          display: none;
+        }
+
+        .nav-link i {
+          margin-right: 0;
+          font-size: 1.2rem;
+        }
+
+        .content {
+          margin-left: 70px;
+          width: calc(100% - 70px);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          width: 100%;
+          height: auto;
+          position: relative;
+          flex-direction: row;
+          flex-wrap: wrap;
+          padding: 10px;
+        }
+
+        .sidebar img {
+          display: none;
+        }
+
+        .nav-link {
+          margin: 5px;
+          padding: 10px;
+        }
+
+        .logout-btn {
+          margin-top: 0;
+          padding: 10px;
+        }
+
+        .content {
+          margin-left: 0;
+          width: 100%;
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="sidebar">
+      <img src="images/logo.jpg" alt="Logo" />
+      <a href="index.html" class="nav-link active"
+        ><i class="fas fa-user-plus"></i><span>Gérer les employés</span></a
+      >
+      <a href="scans.html" class="nav-link"
+        ><i class="fas fa-list"></i><span>Les Scans</span></a
+      >
+      <a href="statistiques.html" class="nav-link"
+        ><i class="fas fa-chart-bar"></i><span>Statistiques</span></a
+      >
+      <a href="logs.html" class="nav-link"
+        ><i class="fas fa-file-alt"></i><span>les Logs</span></a
+      >
+      <a href="esp32-info.html" class="nav-link"
+        ><i class="fas fa-microchip"></i><span>Paramètres ESP32</span></a
+      >
+      <div class="logout-btn">
+        <button class="btn" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i><span>Déconnexion</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+      <h1 class="fade-in">Gestion des employés</h1>
+
+      <div class="card fade-in">
+        <form id="employeeForm" enctype="multipart/form-data">
+          <div class="image-preview" id="imagePreview"></div>
+
+          <div class="form-group">
+            <label for="uid">UID</label>
+            <input type="text" id="uid" placeholder="Entrez l'UID" required />
+          </div>
+
+          <div class="form-group">
+            <label for="nom">Nom complet</label>
+            <input
+              type="text"
+              id="nom"
+              placeholder="Entrez le nom complet"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="telephone">Numéro de téléphone</label>
+            <input
+              type="tel"
+              id="telephone"
+              placeholder="Entrez le numéro de téléphone"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="sexe">Sexe</label>
+            <select id="sexe" required>
+              <option value="" disabled selected>Sélectionnez le sexe</option>
+              <option value="Homme">Homme</option>
+              <option value="Femme">Femme</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="image">Photo de profil</label>
+            <input type="file" id="image" accept="image/*" required />
+          </div>
+
+          <button type="submit" class="btn" id="submitButton">
+            <i class="fas fa-user-plus"></i> Ajouter Employé
+          </button>
+        </form>
+
+        <div id="responseMessage" class="success" style="display: none"></div>
+      </div>
+
+      <h1 class="fade-in">Liste des Employés</h1>
+
+      <div class="card fade-in">
+        <div class="search-container">
+          <i class="fas fa-search"></i>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Rechercher par nom ou UID"
+          />
+        </div>
+
+        <table id="employeesTable">
+          <thead>
+            <tr>
+              <th>UID</th>
+              <th>Nom</th>
+              <th>Téléphone</th>
+              <th>Sexe</th>
+              <th>État de la Carte</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="employeesBody">
+            <!-- Les employés sont insérés ici dynamiquement -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      // Vérifier l'état d'authentification
+      if (localStorage.getItem("isAuthenticated") !== "true") {
+        window.location.href = "authentification.html";
+      }
+
+      let isEditing = false;
+      let currentUid = "";
+
+      // Fonction pour récupérer et afficher les employés
+      function fetchEmployees() {
+        fetch("/getEmployees")
+          .then((response) => response.json())
+          .then((data) => {
+            const employeesBody = document.getElementById("employeesBody");
+            employeesBody.innerHTML = "";
+
+            data.forEach((employee) => {
+              const row = document.createElement("tr");
+              row.className = "fade-in";
+              row.innerHTML = `
+                            <td>${employee.uid}</td>
+                            <td>${employee.nom}</td>
+                            <td>${employee.telephone}</td>
+                            <td>${employee.sexe}</td>
+                            <td>
+                                <span class="status-badge ${
+                                  employee.carte_bloquee
+                                    ? "status-blocked"
+                                    : "status-active"
+                                }">
+                                    ${
+                                      employee.carte_bloquee
+                                        ? "Bloquée"
+                                        : "Active"
+                                    }
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn action-button" onclick="event.stopPropagation(); toggleCard('${
+                                  employee.uid
+                                }', ${employee.carte_bloquee})">
+                                    <i class="fas fa-${
+                                      employee.carte_bloquee ? "unlock" : "lock"
+                                    }"></i>
+                                </button>
+                                <button class="btn btn-danger action-button" onclick="event.stopPropagation(); confirmDeleteEmployee('${
+                                  employee.uid
+                                }')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        `;
+              row.addEventListener("click", () => {
+                loadEmployeeData(employee);
+              });
+              employeesBody.appendChild(row);
+            });
+
+            // Appel à la fonction de recherche après que les employés aient été chargés
+            document
+              .getElementById("searchInput")
+              .addEventListener("input", () => {
+                searchEmployees(data);
+              });
+          })
+          .catch((error) => {
+            console.error(
+              "Erreur lors de la récupération des employés:",
+              error
+            );
+            showMessage("Erreur lors du chargement des employés", "error");
+          });
+      }
+
+      // Fonction de recherche des employés
+      function searchEmployees(data) {
+        const searchTerm = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const employeesBody = document.getElementById("employeesBody");
+        employeesBody.innerHTML = "";
+
+        const filteredEmployees = data.filter(
+          (employee) =>
+            employee.uid.toLowerCase().includes(searchTerm) ||
+            employee.nom.toLowerCase().includes(searchTerm)
+        );
+
+        filteredEmployees.forEach((employee) => {
+          const row = document.createElement("tr");
+          row.className = "fade-in";
+          row.innerHTML = `
+                    <td>${employee.uid}</td>
+                    <td>${employee.nom}</td>
+                    <td>${employee.telephone}</td>
+                    <td>${employee.sexe}</td>
+                    <td>
+                        <span class="status-badge ${
+                          employee.carte_bloquee
+                            ? "status-blocked"
+                            : "status-active"
+                        }">
+                            ${employee.carte_bloquee ? "Bloquée" : "Active"}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn action-button" onclick="event.stopPropagation(); toggleCard('${
+                          employee.uid
+                        }', ${employee.carte_bloquee})">
+                            <i class="fas fa-${
+                              employee.carte_bloquee ? "unlock" : "lock"
+                            }"></i>
+                        </button>
+                        <button class="btn btn-danger action-button" onclick="event.stopPropagation(); confirmDeleteEmployee('${
+                          employee.uid
+                        }')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+          row.addEventListener("click", () => {
+            loadEmployeeData(employee);
+          });
+          employeesBody.appendChild(row);
+        });
+      }
+
+      // Fonction pour charger les données de l'employé dans le formulaire
+      function loadEmployeeData(employee) {
+        document.getElementById("uid").value = employee.uid;
+        document.getElementById("nom").value = employee.nom;
+        document.getElementById("telephone").value = employee.telephone;
+        document.getElementById("sexe").value = employee.sexe;
+
+        // Afficher l'image de l'employé si elle est disponible
+        const imagePreview = document.getElementById("imagePreview");
+        if (employee.image) {
+          const img = document.createElement("img");
+          img.src =
+            "data:image/jpeg;base64," +
+            btoa(String.fromCharCode(...new Uint8Array(employee.image)));
+          imagePreview.innerHTML = "";
+          imagePreview.appendChild(img);
+          imagePreview.classList.add("has-image");
+        } else {
+          imagePreview.innerHTML = "";
+          imagePreview.classList.remove("has-image");
+        }
+
+        isEditing = true;
+        currentUid = employee.uid;
+        document.getElementById("submitButton").innerHTML =
+          '<i class="fas fa-user-edit"></i> Modifier Employé';
+
+        // Faire défiler jusqu'au formulaire
+        document
+          .getElementById("employeeForm")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      // Fonction pour bloquer ou débloquer une carte
+      function toggleCard(uid, isBlocked) {
+        const action = isBlocked ? "unblock" : "block";
+        fetch(`/${action}Card/${uid}`, {
+          method: "POST",
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            showMessage(data.message, "success");
+            fetchEmployees();
+          })
+          .catch((error) => {
+            console.error(
+              "Erreur lors de la mise à jour de l'état de la carte:",
+              error
+            );
+            showMessage("Erreur lors de la mise à jour", "error");
+          });
+      }
+
+      function confirmDeleteEmployee(uid) {
+        const employeeName = document.querySelector(
+          `tr:has(td:first-child:contains('${uid}')) td:nth-child(2)`
+        ).textContent;
+        if (
+          confirm(
+            `Êtes-vous sûr de vouloir supprimer l'employé ${employeeName} (${uid}) ?`
+          )
+        ) {
+          deleteEmployee(uid);
+        }
+      }
+
+      function deleteEmployee(uid) {
+        fetch(`/deleteEmployee/${uid}`, {
+          method: "DELETE",
+        })
+          .then((response) => {
+            if (response.ok) {
+              showMessage("Employé supprimé avec succès", "success");
+              fetchEmployees();
+            } else {
+              throw new Error("Erreur lors de la suppression");
+            }
+          })
+          .catch((error) => {
+            console.error("Erreur lors de la suppression :", error);
+            showMessage(error.message, "error");
+          });
+      }
+
+      function showMessage(message, type) {
+        const messageDiv = document.getElementById("responseMessage");
+        messageDiv.textContent = message;
+        messageDiv.className = type;
+        messageDiv.style.display = "block";
+
+        setTimeout(() => {
+          messageDiv.style.display = "none";
+        }, 5000);
+      }
+
+      document
+        .getElementById("employeeForm")
+        .addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          const uid = document.getElementById("uid").value;
+          const nom = document.getElementById("nom").value;
+          const telephone = document.getElementById("telephone").value;
+          const sexe = document.getElementById("sexe").value;
+          const imageInput = document.getElementById("image");
+
+          const formData = new FormData();
+          formData.append("uid", uid);
+          formData.append("nom", nom);
+          formData.append("telephone", telephone);
+          formData.append("sexe", sexe);
+          if (imageInput.files.length > 0) {
+            formData.append("image", imageInput.files[0]);
+          }
+
+          const method = isEditing ? "PUT" : "POST";
+          const url = isEditing
+            ? `/updateEmployee/${currentUid}`
+            : "/addEmployee";
+
+          fetch(url, {
+            method: method,
+            body: formData,
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              showMessage(data.message, "success");
+
+              // Réinitialiser le formulaire
+              document.getElementById("employeeForm").reset();
+              const imagePreview = document.getElementById("imagePreview");
+              imagePreview.innerHTML = "";
+              imagePreview.classList.remove("has-image");
+
+              document.getElementById("submitButton").innerHTML =
+                '<i class="fas fa-user-plus"></i> Ajouter Employé';
+              isEditing = false;
+              currentUid = "";
+
+              fetchEmployees();
+            })
+            .catch((error) => {
+              showMessage("Erreur : " + error.message, "error");
+            });
+        });
+
+      // Événement pour afficher l'image sélectionnée
+      document.getElementById("image").addEventListener("change", function () {
+        const file = this.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            const img = document.createElement("img");
+            img.src = e.target.result;
+            const imagePreview = document.getElementById("imagePreview");
+            imagePreview.innerHTML = "";
+            imagePreview.appendChild(img);
+            imagePreview.classList.add("has-image");
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // Fonction de déconnexion
+      function logout() {
+        localStorage.removeItem("isAuthenticated");
+        window.location.href = "authentification.html";
+      }
+
+      // Charger les employés lors du chargement de la page
+      document.addEventListener("DOMContentLoaded", fetchEmployees);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voir Scans</title>
+    <link rel="stylesheet" href="fontawesome-free-6.7.2-web/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #79708d;
+            --secondary: #4895ef;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #ccf8f8;
+            --dark: #1a202c;
+            --gray: #4a5568;
+            --bg-color: #e2e8f0;
+            --sidebar-width: 250px;
+            --text-color: #2d3748;
+            --card-bg: #ffffff;
+            --input-bg: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--text-color);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+        width: var(--sidebar-width);
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        color: white;
+        padding: 20px 0;
+        position: fixed;
+        height: 100vh;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        z-index: 100;
+      }
+
+      .sidebar img {
+        width: 80%;
+        height: auto;
+        margin: 0 auto 30px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 3px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .nav-link {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        padding: 12px 20px;
+        margin: 5px 15px;
+        border-radius: 8px;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        font-size: 0.95rem;
+      }
+
+      .nav-link i {
+        margin-right: 10px;
+        width: 20px;
+        text-align: center;
+      }
+
+      .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateX(5px);
+      }
+
+      .nav-link.active {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        font-weight: 600;
+      }
+
+      .logout-btn {
+        margin-top: auto;
+        padding: 20px;
+      }
+
+      .logout-btn .btn {
+        width: 100%;
+        background-color: var(--danger);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logout-btn .btn i {
+        margin-right: 8px;
+      }
+
+      .logout-btn .btn:hover {
+        background-color: #d1145a;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(247, 37, 133, 0.3);
+      }
+
+      .content {
+        background-color: var(--light);
+        margin-left: var(--sidebar-width);
+        padding: 30px;
+        width: calc(100% - var(--sidebar-width));
+      }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            border-radius: 8px;
+            padding: 12px 25px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #3aa8d8;
+        }
+
+        .btn-pdf {
+            background-color: #e74c3c;
+        }
+
+        .btn-pdf:hover {
+            background-color: #c0392b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            background-color: rgb(224, 243, 213);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f8f9fa;
+        }
+
+        /* Animation pour les nouvelles lignes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        tr {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Barre de recherche */
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+            max-width: 400px;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .search-container input {
+            padding-left: 40px;
+            width: 100%;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 15px 12px 40px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .search-container input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(72, 149, 239, 0.2);
+            outline: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+                overflow: hidden;
+            }
+
+            .sidebar img {
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+            }
+
+            .nav-link span {
+                display: none;
+            }
+
+            .nav-link i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+
+            .content {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 10px;
+            }
+
+            .sidebar img {
+                display: none;
+            }
+
+            .nav-link {
+                margin: 5px;
+                padding: 10px;
+            }
+
+            .logout-btn {
+                margin-top: 0;
+                padding: 10px;
+            }
+
+            .content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <img src="images/logo.jpg" alt="Logo">
+        <a href="index.html" class="nav-link"><i class="fas fa-user-plus"></i><span>Gérer les employés</span></a>
+        <a href="scans.html" class="nav-link active"><i class="fas fa-list"></i><span>Les Scans</span></a>
+        <a href="statistiques.html" class="nav-link"><i class="fas fa-chart-bar"></i><span>Statistiques</span></a>
+        <a href="logs.html" class="nav-link"><i class="fas fa-file-alt"></i><span>les Logs</span></a>
+        <a href="esp32-info.html" class="nav-link"><i class="fas fa-microchip"></i><span>Paramètres ESP32</span></a>
+        <div class="logout-btn">
+            <button class="btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></button>
+        </div>
+    </div>
+
+    <div class="content">
+        <h1>Liste des Scans</h1>
+        
+        <div class="card">
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Rechercher un employé...">
+            </div>
+            
+            <button class="btn btn-pdf" onclick="exportTableToPDF()">
+                <i class="fas fa-file-pdf"></i> Exporter vers PDF
+            </button>
+            
+            <button class="btn" onclick="fetchScans()">
+                <i class="fas fa-sync-alt"></i> Actualiser
+            </button>
+
+            <table id="scansTable">
+                <thead>
+                    <tr>
+                        <th>Nom de l'Employé</th>
+                        <th>Heure d'Arrivée</th>
+                        <th>Heure de Départ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Les données des scans seront insérées ici dynamiquement -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Initialiser jsPDF
+        const { jsPDF } = window.jspdf;
+
+        // Fonction pour récupérer les scans et les afficher dans le tableau
+        function fetchScans() {
+            fetch('/getScans')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.querySelector('#scansTable tbody');
+                    tbody.innerHTML = '';
+
+                    data.forEach(scan => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${scan.employe_nom}</td>
+                            <td>${new Date(scan.heure_arrivee).toLocaleString()}</td>
+                            <td>${scan.heure_depart ? new Date(scan.heure_depart).toLocaleString() : '--'}</td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+
+                    // Ajout de la fonctionnalité de recherche
+                    document.getElementById('searchInput').addEventListener('input', function() {
+                        const searchTerm = this.value.toLowerCase();
+                        const rows = tbody.querySelectorAll('tr');
+                        
+                        rows.forEach(row => {
+                            const name = row.cells[0].textContent.toLowerCase();
+                            row.style.display = name.includes(searchTerm) ? '' : 'none';
+                        });
+                    });
+                })
+                .catch(error => {
+                    console.error('Erreur lors de la récupération des scans:', error);
+                });
+        }
+
+        // Fonction pour exporter le tableau vers PDF
+        function exportTableToPDF() {
+            // Afficher un message de chargement
+            const loadingMessage = document.createElement('div');
+            loadingMessage.style.position = 'fixed';
+            loadingMessage.style.top = '50%';
+            loadingMessage.style.left = '50%';
+            loadingMessage.style.transform = 'translate(-50%, -50%)';
+            loadingMessage.style.backgroundColor = 'rgba(0,0,0,0.7)';
+            loadingMessage.style.color = 'white';
+            loadingMessage.style.padding = '20px';
+            loadingMessage.style.borderRadius = '5px';
+            loadingMessage.style.zIndex = '1000';
+            loadingMessage.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Génération du PDF en cours...';
+            document.body.appendChild(loadingMessage);
+
+            const table = document.getElementById('scansTable');
+            const title = "Liste des Scans - " + new Date().toLocaleDateString();
+            
+            // Options pour html2canvas
+            const options = {
+                scale: 2, // Augmente la qualité
+                logging: false,
+                useCORS: true
+            };
+
+            html2canvas(table, options).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 190; // Largeur de l'image en mm (A4 = 210mm de large)
+                const pageHeight = 280; // Hauteur de la page en mm
+                const imgHeight = canvas.height * imgWidth / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 10; // Marge supérieure
+
+                // Ajouter le titre
+                pdf.setFontSize(16);
+                pdf.text(title, 15, 10);
+
+                // Ajouter l'image (tableau)
+                pdf.addImage(imgData, 'PNG', 10, position + 10, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+
+                // Ajouter des pages supplémentaires si nécessaire
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 10, position + 10, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+
+                // Enregistrer le PDF
+                pdf.save('scans_' + new Date().toISOString().slice(0, 10) + '.pdf');
+                
+                // Supprimer le message de chargement
+                document.body.removeChild(loadingMessage);
+            }).catch(err => {
+                console.error('Erreur lors de la génération du PDF:', err);
+                document.body.removeChild(loadingMessage);
+                alert('Une erreur est survenue lors de la génération du PDF');
+            });
+        }
+
+        // Fonction de déconnexion
+        function logout() {
+            localStorage.removeItem('isAuthenticated');
+            window.location.href = 'authentification.html';
+        }
+
+        // Charger les scans lors du chargement de la page
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchScans();
+            setInterval(fetchScans, 30000); // Actualisation toutes les 30 secondes
+        });
+    </script>
+</body>
+
+</html>

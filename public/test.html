@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentification Administrateur</title>
+    <link rel="stylesheet" href="fontawesome-free-6.7.2-web/css/all.min.css">
+    <style>
+        body {
+            background-image: url('images/3.jpg');
+            background-size: cover;
+            background-position: center;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            display: flex;
+            align-items: center;
+            background-color: rgb(252, 255, 162);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            width: 620px;
+            text-align: left;
+        }
+
+        img.logo {
+            width: 300px;
+            height: 250px;
+            margin-right: 20px;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #007bff;
+            pointer-events: none;
+        }
+
+        .btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        .link {
+            margin-top: 10px;
+            color: #007bff;
+            cursor: pointer;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: rgb(252, 255, 162);
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 300px;
+            border-radius: 10px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover {
+            color: black;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <img src="images/auth.jpeg" alt="Logo" class="logo">
+        <div>
+            <h2>Login Administrateur</h2>
+            <div style="position: relative;">
+                <i class="fas fa-user input-icon"></i>
+                <input type="text" id="username" placeholder="Nom d'utilisateur" required aria-label="Nom d'utilisateur">
+            </div>
+            <div style="position: relative;">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" id="password" placeholder="Mot de passe" required aria-label="Mot de passe">
+            </div>
+            <button class="btn" onclick="authenticate()">Se connecter</button>
+            <div class="link" onclick="openModal()">Mot de passe oublié ?</div>
+            <div class="link" onclick="openCreateAccountModal()">Créer un compte</div>
+            <div id="error-message" class="error" style="display:none;"></div>
+        </div>
+    </div>
+
+    <div id="resetModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Réinitialisation du Mot de Passe</h2>
+            <input type="text" id="resetUsername" placeholder="Nom d'utilisateur" style="width: 93%;" required aria-label="Nom d'utilisateur">
+            <input type="text" id="hint" placeholder="Indice du mot de passe" style="width: 93%;" required aria-label="Indice du mot de passe">
+            <button class="btn" onclick="validateHint()">Valider</button>
+        </div>
+    </div>
+
+    <div id="createAccountModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCreateAccountModal()">&times;</span>
+            <h2>Vérification du Super Administrateur</h2>
+            <input type="password" id="adminPassword" placeholder="Mot de passe Super Administrateur" required>
+            <button class="btn" onclick="validateSuperAdmin()">Valider</button>
+            <div id="adminErrorMessage" class="error" style="display:none;"></div>
+        </div>
+    </div>
+
+    <div id="newAdminModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeNewAdminModal()">&times;</span>
+            <h2>Créer un Compte Administrateur</h2>
+            <input type="text" id="newUsername" placeholder="Nom d'utilisateur" required>
+            <input type="password" id="newAdminPassword" placeholder="Mot de passe" required>
+            <input type="text" id="newAdminHint" placeholder="Indice du mot de passe" required>
+            <button class="btn" onclick="createAdminAccount()">Créer Compte</button>
+            <div id="newAdminErrorMessage" class="error" style="display:none;"></div>
+        </div>
+    </div>
+
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeChangePasswordModal()">&times;</span>
+            <h2>Changer le Mot de Passe</h2>
+            <input type="password" id="newPassword" placeholder="Nouveau mot de passe" style="width: 93%;" required aria-label="Nouveau mot de passe">
+            <button class="btn" onclick="changePassword()">Changer</button>
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('isAuthenticated') === 'true') {
+            window.location.href = 'index.html';
+        }
+
+        function authenticate() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            const errorMessage = document.getElementById('error-message');
+
+            if (!username || !password) {
+                errorMessage.textContent = 'Veuillez remplir tous les champs.';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            fetch('/authenticate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            })
+            .then(response => {
+                if (response.ok) {
+                    localStorage.setItem('isAuthenticated', 'true');
+                    window.location.href = 'index.html';
+                } else {
+                    return response.json().then(data => {
+                        errorMessage.textContent = data.message || 'Nom d\'utilisateur ou mot de passe incorrect.';
+                        errorMessage.style.display = 'block';
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors de l\'authentification :', error);
+            });
+        }
+
+        function openModal() {
+            document.getElementById('resetModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('resetModal').style.display = 'none';
+        }
+
+        function openCreateAccountModal() {
+            document.getElementById('createAccountModal').style.display = 'block';
+        }
+
+        function closeCreateAccountModal() {
+            document.getElementById('createAccountModal').style.display = 'none';
+            document.getElementById('adminErrorMessage').style.display = 'none'; // Reset error message
+        }
+
+        function validateSuperAdmin() {
+            const adminPassword = document.getElementById('adminPassword').value.trim();
+
+            fetch('/validateSuperAdminPassword', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ password: adminPassword })
+            })
+            .then(response => {
+                if (response.ok) {
+                    closeCreateAccountModal();
+                    openNewAdminModal();
+                } else {
+                    return response.json().then(data => {
+                        document.getElementById('adminErrorMessage').innerText = data.message;
+                        document.getElementById('adminErrorMessage').style.display = 'block';
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors de la validation du mot de passe :', error);
+            });
+        }
+
+        function openNewAdminModal() {
+            document.getElementById('newAdminModal').style.display = 'block';
+        }
+
+        function closeNewAdminModal() {
+            document.getElementById('newAdminModal').style.display = 'none';
+            document.getElementById('newAdminErrorMessage').style.display = 'none'; // Reset error message
+        }
+
+        function createAdminAccount() {
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newAdminPassword').value.trim();
+            const hint = document.getElementById('newAdminHint').value.trim();
+
+            if (!username || !password || !hint) {
+                document.getElementById('newAdminErrorMessage').innerText = 'Veuillez remplir tous les champs.';
+                document.getElementById('newAdminErrorMessage').style.display = 'block';
+                return;
+            }
+
+            fetch('/addEmployee', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password, hint })
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Compte administrateur créé avec succès.');
+                    closeNewAdminModal();
+                } else {
+                    return response.json().then(data => {
+                        document.getElementById('newAdminErrorMessage').innerText = data.message;
+                        document.getElementById('newAdminErrorMessage').style.display = 'block';
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors de la création du compte :', error);
+            });
+        }
+
+        function validateHint() {
+            const username = document.getElementById('resetUsername').value.trim();
+            const hint = document.getElementById('hint').value.trim();
+
+            if (!username || !hint) {
+                alert('Veuillez remplir tous les champs.');
+                return;
+            }
+
+            fetch('/validateHint', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, hint })
+            })
+            .then(response => {
+                if (response.ok) {
+                    closeModal();
+                    openChangePasswordModal();
+                } else {
+                    return response.json().then(data => {
+                        alert(data.message || 'Indice incorrect ou nom d\'utilisateur non trouvé.');
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors de la validation de l\'indice :', error);
+            });
+        }
+
+        function openChangePasswordModal() {
+            document.getElementById('changePasswordModal').style.display = 'block';
+        }
+
+        function closeChangePasswordModal() {
+            document.getElementById('changePasswordModal').style.display = 'none';
+        }
+
+        function changePassword() {
+            const newPassword = document.getElementById('newPassword').value.trim();
+
+            fetch('/changePassword', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username: document.getElementById('resetUsername').value, newPassword })
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Mot de passe changé avec succès.');
+                    closeChangePasswordModal();
+                } else {
+                    alert('Erreur lors du changement de mot de passe.');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du changement de mot de passe :', error);
+            });
+        }
+    </script>
+</body>
+</html>
